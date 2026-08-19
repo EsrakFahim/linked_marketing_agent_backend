@@ -19,8 +19,8 @@ dependencies = [
     "sqlalchemy>=2.0.52",
 ]
 
-[project.scripts]
-backend = "backend:main"
+[tool.uv]
+package = false
 
 [build-system]
 requires = ["uv_build>=0.12.3,<0.13.0"]
