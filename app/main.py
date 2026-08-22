@@ -1,0 +1,51 @@
+from contextlib import asynccontextmanager
+from unittest.mock import Base
+
+from fastapi import FastAPI, Request
+
+from app.db.session import engine
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    yield
+
+    await engine.dispose()
+
+
+app = FastAPI(
+    title="LinkedIn Marketing API",
+    description="API for LinkedIn Marketing",
+    version="1.0.0",
+    lifespan=lifespan,
+)
+
+
+@app.middleware("http")
+async def log_requests(request: Request, call_next):
+      print(f"Request: {request.method} {request.url}")
+
+      try:
+            response = await call_next(request)
+            print(f"Response: {response.status_code} {request.url}")
+            return response
+      except Exception as e:
+            print(f"Error ---> {e} "f"Request: {request.method} {request.url}")
+            raise 
+
+
+
+@app.on_event("startup")
+async def startup_event():
+      # Create database tables
+      async with engine.begin() as conn:
+            await conn.run_sync(Base.metadata.create_all)
+
+
+@app.get("/health", tags=["Health"])
+async def health_check():
+      return {"status": "healthy"}
+
+@app.get("/")
+async def root():
+      return {"message": "Welcome to the LinkedIn Marketing API!"}
