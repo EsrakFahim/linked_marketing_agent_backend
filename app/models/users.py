@@ -1,9 +1,13 @@
+from typing import TYPE_CHECKING
+
 from sqlalchemy import String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.enums import UserRole
 from app.db.base import Base
-from app.models.refresh_session import RefreshSession
+
+if TYPE_CHECKING:
+      from app.models.refresh_session import RefreshSession
 
 
 class User(Base):
