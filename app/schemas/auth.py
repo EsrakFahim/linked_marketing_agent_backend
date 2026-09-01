@@ -36,7 +36,7 @@ class SignUpRequest(BaseModel):
     )
 
 
-class signInRequest(BaseModel):
+class SignInRequest(BaseModel):
     email: EmailStr = Field(
         ...,
         example="example@example.com",
