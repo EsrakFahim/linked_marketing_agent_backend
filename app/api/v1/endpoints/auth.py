@@ -1,13 +1,23 @@
+from datetime import datetime, timedelta, timezone
+
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import select
+from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.security import create_access_token, hash_password, verify_password
+from app.core.dependencies import get_current_user
+from app.core.security import (
+    create_access_token,
+    create_refresh_token,
+    decode_token,
+    hash_password,
+    verify_password,
+)
 from app.db.session import get_db
-from app.models import User
+from app.models import RefreshSession, User
 from app.schemas.auth import (
     ForgetPasswordRequest,
     LogoutRequest,
+    RefreshTokenRequest,
     SignInRequest,
     SignUpRequest,
     SuccessResponse,
@@ -200,22 +210,94 @@ async def logout(payload: LogoutRequest, db: AsyncSession = Depends(get_db)):
         )
 
 
+@router.get(
+    "/me",
+    response_model=UserResponse,
+    status_code=status.HTTP_200_OK,
+)
+async def get_current_user(
+    current_user: User = Depends(get_current_user),
+):
+    try:
+        return current_user
 
-# @router.get(
-#     "/me",
-#     response_model=UserResponse,
-#     status_code=status.HTTP_200_OK,
-# )
-# async def get_current_user(
-#     db: AsyncSession = Depends(get_db)
-# ):
-#     try:
+    except OSError as e:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Error processing get current user request: {str(e)}",
+        )
 
 
+@router.post(
+    "/refresh-token",
+    response_model=UserResponse,
+    status_code=status.HTTP_200_OK,
+)
+async def refresh_token(
+    payload: RefreshTokenRequest,
+    db: AsyncSession = Depends(get_db),
+):
+    try:
+
+        token_payload = payload.refresh_token
+        decoded_payload = decode_token(token_payload)
+
+        if not decoded_payload:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Invalid refresh token",
+            )
+
+        user_id = decoded_payload.get("sub")
+        token_id = decoded_payload.get("jti")
+
+        result = await db.execute(select(RefreshSession).where(and_(RefreshSession.user_id == user_id, RefreshSession.token_id == token_id)))
+        refresh_session = result.scalar_one_or_none()
+        now = datetime.now(timezone.utc)
+
+        if not refresh_session:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Invalid refresh token",
+            )
+
+        if refresh_session.revoked is not None:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Refresh token has been revoked",
+            )
+
+        if refresh_session.expires_at < now:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Refresh token has expired",
+            )
+
+        refresh_session.revoked = now
+
+        access_token = create_access_token(user_id=user_id)
+        refresh_token = create_refresh_token(user_id=user_id)
 
 
-#     except OSError as e:
-#         raise HTTPException(
-#             status_code=status.HTTP_400_BAD_REQUEST,
-#             detail=f"Error processing get current user request: {str(e)}",
-#         )
+        new_refresh_session = RefreshSession(
+            user_id=user_id,
+            token_id=decode_token(refresh_token).get("jti"),
+            expires_at=datetime.now(timezone.utc) + timedelta(days=7),
+        )
+
+        db.add(new_refresh_session)
+        await db.commit()
+
+        return {
+            "id": user_id,
+            "access_token": access_token,
+            "refresh_token": refresh_token,
+            "token_type": "bearer",
+        }
+
+
+    except OSError as e:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Error processing refresh token request: {str(e)}",
+        )
