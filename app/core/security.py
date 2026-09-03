@@ -32,6 +32,7 @@ def create_access_token(
     """Create a JWT access token."""
     expiration = datetime.utcnow() + timedelta(minutes=access_token_expiration_minutes)
     payload = {
+        "type": "access",
         "sub": str(user_id),
         "exp": expiration,
         "jti": str(uuid4()),
@@ -45,6 +46,7 @@ def create_refresh_token(
     """Create a JWT refresh token."""
     expiration = datetime.utcnow() + timedelta(days=refresh_token_expiration_days)
     payload = {
+        "type": "refresh",
         "sub": str(user_id),
         "exp": expiration,
         "jti": str(uuid4()),

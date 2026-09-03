@@ -16,7 +16,8 @@ async def get_current_user(
     db: AsyncSession = Depends(get_db),
 ):
     try:
-        user_id = decode_token(token)
+        user_decoded_payload = decode_token(token)
+        user_id = int(user_decoded_payload["sub"])
 
         if not user_id:
             raise HTTPException(

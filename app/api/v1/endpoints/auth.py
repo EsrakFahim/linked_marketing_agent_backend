@@ -56,7 +56,6 @@ async def signup(
             email=payload.email,
             password=user_password_hash,
             name=payload.full_name,
-            role=payload.role,
         )
 
         db.add(new_user)
@@ -104,12 +103,13 @@ async def login(payload: SignInRequest, db: AsyncSession = Depends(get_db)):
             )
 
         access_token = create_access_token(user_id=user.id)
+        refresh_token = create_refresh_token(user_id=user.id)
 
         return {
             "id": user.id,
             "email": user.email,
             "access_token": access_token,
-            "refresh_token": access_token,
+            "refresh_token": refresh_token,
             "token_type": "bearer",
         }
 

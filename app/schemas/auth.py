@@ -19,7 +19,7 @@ class SignUpRequest(BaseModel):
         return value
 
     full_name: str = Field(..., example="John Doe", description="User's full name")
-    role: str = Field(..., example="user", description="User's role in the system")
+    # role: str = Field(..., example="user", description="User's role in the system")
     terms_of_service: bool = Field(
         ..., example=True, description="User's agreement to the terms of service"
     )
