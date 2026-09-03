@@ -264,13 +264,7 @@ async def refresh_token(
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail="Invalid token type",
             )
-
-        if not decoded_payload:
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Invalid refresh token",
-            )
-
+        
         user_id = decoded_payload.get("sub")
         token_id = decoded_payload.get("jti")
 

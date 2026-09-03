@@ -18,7 +18,7 @@ async def get_current_user(
     try:
         user_decoded_payload = decode_token(token)
 
-        if user_decoded_payload["type"] != "access":
+        if user_decoded_payload.get("type") != "access":
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail="Invalid authentication credentials",
