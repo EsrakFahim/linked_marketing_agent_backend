@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.config import REFRESH_TOKEN_EXPIRE_DAYS
+from app.core.config import settings
 from app.core.dependencies import get_current_user
 from app.core.security import (
     create_access_token,
@@ -111,7 +111,7 @@ async def login(payload: SignInRequest, db: AsyncSession = Depends(get_db)):
             user_id=user.id,
             token_id=decode_token(refresh_token).get("jti"),
             expires_at=datetime.now(timezone.utc)
-            + timedelta(days=REFRESH_TOKEN_EXPIRE_DAYS),
+            + timedelta(days=settings.REFRESH_TOKEN_EXPIRE_DAYS),
         )
 
         if not new_refresh_session:
