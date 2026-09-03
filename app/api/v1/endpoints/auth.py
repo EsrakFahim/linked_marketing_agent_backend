@@ -105,6 +105,23 @@ async def login(payload: SignInRequest, db: AsyncSession = Depends(get_db)):
         access_token = create_access_token(user_id=user.id)
         refresh_token = create_refresh_token(user_id=user.id)
 
+        # store the refresh token in the database
+        new_refresh_session = RefreshSession(
+            user_id=user.id,
+            token_id=decode_token(refresh_token).get("jti"),
+            expires_at=datetime.now(timezone.utc) + timedelta(days=7),
+        )
+
+        if not new_refresh_session:
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail="Something went wrong Please try again later",
+            )
+
+        db.add(new_refresh_session)
+        await db.commit()
+        await db.refresh(new_refresh_session)
+
         return {
             "id": user.id,
             "email": user.email,
@@ -121,11 +138,11 @@ async def login(payload: SignInRequest, db: AsyncSession = Depends(get_db)):
 
 
 @router.post(
-    "/forget-password",
+    "/change-password",
     status_code=status.HTTP_200_OK,
     response_model=SuccessResponse,
 )
-async def forget_password(
+async def change_password(
     payload: ForgetPasswordRequest,
     db: AsyncSession = Depends(get_db),
 ):
@@ -251,7 +268,14 @@ async def refresh_token(
         user_id = decoded_payload.get("sub")
         token_id = decoded_payload.get("jti")
 
-        result = await db.execute(select(RefreshSession).where(and_(RefreshSession.user_id == user_id, RefreshSession.token_id == token_id)))
+        result = await db.execute(
+            select(RefreshSession).where(
+                and_(
+                    RefreshSession.user_id == user_id,
+                    RefreshSession.token_id == token_id,
+                )
+            )
+        )
         refresh_session = result.scalar_one_or_none()
         now = datetime.now(timezone.utc)
 
@@ -278,7 +302,6 @@ async def refresh_token(
         access_token = create_access_token(user_id=user_id)
         refresh_token = create_refresh_token(user_id=user_id)
 
-
         new_refresh_session = RefreshSession(
             user_id=user_id,
             token_id=decode_token(refresh_token).get("jti"),
@@ -294,7 +317,6 @@ async def refresh_token(
             "refresh_token": refresh_token,
             "token_type": "bearer",
         }
-
 
     except OSError as e:
         raise HTTPException(
