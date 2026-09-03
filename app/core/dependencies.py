@@ -17,6 +17,14 @@ async def get_current_user(
 ):
     try:
         user_decoded_payload = decode_token(token)
+
+        if user_decoded_payload["type"] != "access":
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Invalid authentication credentials",
+                headers={"WWW-Authenticate": "Bearer"},
+            )
+
         user_id = int(user_decoded_payload["sub"])
 
         if not user_id:
@@ -43,5 +51,5 @@ async def get_current_user(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid authentication credentials",
             headers={"WWW-Authenticate": "Bearer"},
-            message=str(e)
+            message=str(e),
         )

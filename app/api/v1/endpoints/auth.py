@@ -259,6 +259,12 @@ async def refresh_token(
         token_payload = payload.refresh_token
         decoded_payload = decode_token(token_payload)
 
+        if decoded_payload.get("type") != "refresh":
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Invalid token type",
+            )
+
         if not decoded_payload:
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
