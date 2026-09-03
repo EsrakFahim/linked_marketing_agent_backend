@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import REFRESH_TOKEN_EXPIRE_DAYS
 from app.core.dependencies import get_current_user
 from app.core.security import (
     create_access_token,
@@ -109,7 +110,8 @@ async def login(payload: SignInRequest, db: AsyncSession = Depends(get_db)):
         new_refresh_session = RefreshSession(
             user_id=user.id,
             token_id=decode_token(refresh_token).get("jti"),
-            expires_at=datetime.now(timezone.utc) + timedelta(days=7),
+            expires_at=datetime.now(timezone.utc)
+            + timedelta(days=REFRESH_TOKEN_EXPIRE_DAYS),
         )
 
         if not new_refresh_session:
@@ -216,8 +218,55 @@ async def logout(payload: LogoutRequest, db: AsyncSession = Depends(get_db)):
                 detail="Email is required",
             )
 
+        user_result = await db.execute(select(User).where(User.email == payload.email))
+        user = user_result.scalar_one_or_none()
+
+        if not user:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="User not found",
+            )
+
+        token_payload = payload.refresh_token
+        decoded_payload = decode_token(token_payload)
+
+        if decoded_payload.get("type") != "refresh":
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Invalid token type",
+            )
+
+        user_id = decoded_payload.get("sub")
+        token_id = decoded_payload.get("jti")
+
+        result = await db.execute(
+            select(RefreshSession).where(
+                and_(
+                    RefreshSession.user_id == user_id,
+                    RefreshSession.token_id == token_id,
+                )
+            )
+        )
+
+        refresh_session = result.scalar_one_or_none()
+
+        if not refresh_session:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Invalid refresh token",
+            )
+
+        if refresh_session.revoked is not None:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Refresh token has already been revoked",
+            )
+
+        refresh_session.revoked = datetime.now(timezone.utc)
+
+        await db.commit()
         return {
-            "message": "Logout successful",
+            "message": "Refresh token revoked successfully",
         }
 
     except OSError as e:
@@ -264,7 +313,7 @@ async def refresh_token(
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail="Invalid token type",
             )
-        
+
         user_id = decoded_payload.get("sub")
         token_id = decoded_payload.get("jti")
 
