@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import DateTime, ForeignKey, String
+from sqlalchemy import DateTime, ForeignKey, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
@@ -29,7 +29,7 @@ class LinkedInConnection(Base):
       )
 
     access_token: Mapped[str] = mapped_column(
-        String(255),
+        Text,
         nullable=False
       )
 

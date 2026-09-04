@@ -8,6 +8,10 @@ class Settings(BaseSettings):
       ACCESS_TOKEN_EXPIRE_MINUTES: int
       REFRESH_TOKEN_EXPIRE_DAYS: int
       ENVIRONMENT: str
+      LINKEDIN_CLIENT_ID: str
+      LINKEDIN_CLIENT_SECRET: str
+      LINKEDIN_REDIRECT_URI: str
+      LINKEDIN_SCOPES: str = "openid profile email"
 
       model_config = SettingsConfigDict(
             env_file=".env",
