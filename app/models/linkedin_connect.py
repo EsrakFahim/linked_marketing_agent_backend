@@ -33,7 +33,7 @@ class LinkedInConnection(Base):
         nullable=False
       )
 
-    expires_at: Mapped[int] = mapped_column(
+    expires_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False
       )
