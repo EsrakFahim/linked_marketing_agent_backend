@@ -43,7 +43,7 @@ async def get_current_user(
                 detail="Invalid authentication credentials",
                 headers={"WWW-Authenticate": "Bearer"},
             )
-
+        print(f"User found: {user}, Role: {user.role}")
         return user
 
     except OSError as e:

@@ -22,6 +22,7 @@ from app.schemas.auth import (
     SignInRequest,
     SignUpRequest,
     SuccessResponse,
+    UserProfileResponse,
     UserResponse,
 )
 
@@ -278,13 +279,14 @@ async def logout(payload: LogoutRequest, db: AsyncSession = Depends(get_db)):
 
 @router.get(
     "/me",
-    response_model=UserResponse,
+    response_model=UserProfileResponse,
     status_code=status.HTTP_200_OK,
 )
 async def get_current_user(
     current_user: User = Depends(get_current_user),
 ):
     try:
+        print(f"Current user: {current_user}")
         return current_user
 
     except OSError as e:

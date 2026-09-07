@@ -55,6 +55,15 @@ class UserResponse(BaseModel):
     token_type: str = Field(..., example="bearer", description="Type of the token")
 
 
+class UserProfileResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    email: EmailStr
+    username: str
+    name: str
+    role: str
+    created_at: str
+    updated_at: str
 
 class ForgetPasswordRequest(BaseModel):
     email: EmailStr = Field(
