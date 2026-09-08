@@ -5,7 +5,7 @@ from urllib.parse import urlencode
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
-from app.repositories.linkedin_repository import create_oauth_state
+from app.repositories.linkedin_repository import create_oauth_state, get_oAuth_state
 
 LINKEDIN_AUTH_URL = "https://www.linkedin.com/oauth/v2/authorization"
 
@@ -31,3 +31,16 @@ async def start_linkedin_oauth(
     auth_url = f"{LINKEDIN_AUTH_URL}?{urlencode(params)}"
 
     return auth_url
+
+
+async def verify_linkedin_oauth_state(db: AsyncSession, state: str):
+    oauth_state = await get_oAuth_state(db, state)
+
+    if not oauth_state:
+        raise ValueError("Invalid state parameter")
+
+    if oauth_state.expires_at < datetime.now(timezone.utc):
+        raise ValueError("State parameter has expired")
+
+    if oauth_state.is_used is not None:
+        raise ValueError("State parameter has already been used")

@@ -1,5 +1,6 @@
 from datetime import datetime
 
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.linkedin_oauth_state import LinkedinOAuthState
@@ -21,3 +22,11 @@ async def create_oauth_state(
     except Exception:
         await db.rollback()
         raise
+
+
+async def get_oAuth_state(db: AsyncSession, state: str) -> LinkedinOAuthState | None:
+
+    result = await db.execute(
+        select(LinkedinOAuthState).where(LinkedinOAuthState.state == state)
+    )
+    return result.scalar_one_or_none()
