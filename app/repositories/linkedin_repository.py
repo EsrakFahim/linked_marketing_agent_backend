@@ -24,7 +24,7 @@ async def create_oauth_state(
         raise
 
 
-async def get_oAuth_state(db: AsyncSession, state: str) -> LinkedinOAuthState | None:
+async def get_oauth_state(db: AsyncSession, state: str) -> LinkedinOAuthState | None:
 
     result = await db.execute(
         select(LinkedinOAuthState).where(LinkedinOAuthState.state == state)
