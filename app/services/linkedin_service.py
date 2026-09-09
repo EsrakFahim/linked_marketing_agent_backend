@@ -2,12 +2,14 @@ import secrets
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urlencode
 
+import httpx
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
 from app.repositories.linkedin_repository import create_oauth_state, get_oauth_state
 
 LINKEDIN_AUTH_URL = "https://www.linkedin.com/oauth/v2/authorization"
+LINKEDIN_TOKEN_URL = "https://www.linkedin.com/oauth/v2/accessToken"
 
 
 async def start_linkedin_oauth(
@@ -46,3 +48,21 @@ async def verify_linkedin_oauth_state(db: AsyncSession, state: str):
         raise ValueError("State parameter has already been used")
 
     return oauth_state
+
+
+async def exchange_code_for_access_token(code: str) -> dict:
+
+    data = {
+        "grant_type": "authorization_code",
+        "code": code,
+        "redirect_uri": settings.LINKEDIN_REDIRECT_URI,
+        "client_id": settings.LINKEDIN_CLIENT_ID,
+        "client_secret": settings.LINKEDIN_CLIENT_SECRET,
+    }
+
+    async with httpx.AsyncClient() as client:
+        response = await client.post(LINKEDIN_TOKEN_URL, data=data)
+
+        response.raise_for_status()
+
+        return response.json()
