@@ -10,6 +10,7 @@ from app.repositories.linkedin_repository import create_oauth_state, get_oauth_s
 
 LINKEDIN_AUTH_URL = "https://www.linkedin.com/oauth/v2/authorization"
 LINKEDIN_TOKEN_URL = "https://www.linkedin.com/oauth/v2/accessToken"
+LINKEDIN_USER_INFO_URL = "https://api.linkedin.com/v2/userinfo"
 
 
 async def start_linkedin_oauth(
@@ -66,3 +67,24 @@ async def exchange_code_for_access_token(code: str) -> dict:
         response.raise_for_status()
 
         return response.json()
+
+
+async def get_linkedin_user_info(access_token: str) -> dict:
+    try:
+        headers = {
+            "Authorization": f"Bearer {access_token}",
+            "X-Restli-Protocol-Version": "2.0.0",
+        }
+
+        async with httpx.AsyncClient() as client:
+            response = await client.get(
+                LINKEDIN_USER_INFO_URL,
+                headers=headers,
+            )
+
+            response.raise_for_status()
+
+            return response.json()
+
+    except httpx.HTTPStatusError as e:
+        raise ValueError(f"Failed to fetch user info: {e.response.text}") from e

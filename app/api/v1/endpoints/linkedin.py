@@ -6,6 +6,7 @@ from app.db.session import get_db
 from app.models import User
 from app.services.linkedin_service import (
     exchange_code_for_access_token,
+    get_linkedin_user_info,
     start_linkedin_oauth,
     verify_linkedin_oauth_state,
 )
@@ -33,12 +34,16 @@ async def linkedin_callback(
 
     token_data = await exchange_code_for_access_token(code)
 
+    user_info = await get_linkedin_user_info(token_data["access_token"])
+
+    # if user_info.get("id") != str(oauth_state.user_id):
+    #     raise ValueError("User ID mismatch between LinkedIn and our system")
+
     return {
-        "message": "LinkedIn OAuth callback received successfully",
-        "code_received": bool(code),
-        "code": code,  # test purpose only, in production we remove this line and exchange the code for an access token
-        "state": state,
+        "message": "LinkedIn access token received successfully",
         "user_id": oauth_state.user_id,
-        "access_token": token_data.get("access_token"),
+        "token_received": bool(token_data.get("access_token")),
         "expires_in": token_data.get("expires_in"),
+        "user_info": user_info,
     }
+
