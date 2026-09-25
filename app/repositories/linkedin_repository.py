@@ -38,7 +38,9 @@ async def get_linkedin_connection_by_user_id(
 ) -> LinkedInConnection | None:
 
     result = await db.execute(
-        select(LinkedInConnection).where(LinkedInConnection.user_id)
+        select(LinkedInConnection).where(
+            LinkedInConnection.user_id == user_id
+        )
     )
 
     result = result.scalar_one_or_none()
@@ -47,10 +49,11 @@ async def get_linkedin_connection_by_user_id(
 
 async def upsert_linkedin_connection(
     db: AsyncSession,
+    *,
     user_id: int,
     linkedin_member_id: str,
     access_token: str,
-    refresh_token: str,
+    expires_at: datetime,
     scope: str,
 ) -> LinkedInConnection:
     try:
@@ -59,7 +62,7 @@ async def upsert_linkedin_connection(
         if existing_connection:
             existing_connection.linkedin_member_id = linkedin_member_id
             existing_connection.access_token = access_token
-            existing_connection.refresh_token = refresh_token
+            existing_connection.expires_at = expires_at
             existing_connection.scope = scope
             db.add(existing_connection)
             await db.commit()
@@ -70,7 +73,7 @@ async def upsert_linkedin_connection(
                 user_id=user_id,
                 linkedin_member_id=linkedin_member_id,
                 access_token=access_token,
-                refresh_token=refresh_token,
+                expires_at=expires_at,
                 scope=scope,
             )
             db.add(new_connection)
