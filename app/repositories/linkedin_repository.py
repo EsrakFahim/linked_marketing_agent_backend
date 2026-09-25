@@ -3,6 +3,7 @@ from datetime import datetime
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.models.linkedin_connect import LinkedInConnection
 from app.models.linkedin_oauth_state import LinkedinOAuthState
 
 
@@ -30,3 +31,53 @@ async def get_oauth_state(db: AsyncSession, state: str) -> LinkedinOAuthState | 
         select(LinkedinOAuthState).where(LinkedinOAuthState.state == state)
     )
     return result.scalar_one_or_none()
+
+
+async def get_linkedin_connection_by_user_id(
+    db: AsyncSession, user_id: int
+) -> LinkedInConnection | None:
+
+    result = await db.execute(
+        select(LinkedInConnection).where(LinkedInConnection.user_id)
+    )
+
+    result = result.scalar_one_or_none()
+    return result
+
+
+async def upsert_linkedin_connection(
+    db: AsyncSession,
+    user_id: int,
+    linkedin_member_id: str,
+    access_token: str,
+    refresh_token: str,
+    scope: str,
+) -> LinkedInConnection:
+    try:
+        existing_connection = await get_linkedin_connection_by_user_id(db, user_id)
+
+        if existing_connection:
+            existing_connection.linkedin_member_id = linkedin_member_id
+            existing_connection.access_token = access_token
+            existing_connection.refresh_token = refresh_token
+            existing_connection.scope = scope
+            db.add(existing_connection)
+            await db.commit()
+            await db.refresh(existing_connection)
+            return existing_connection
+        else:
+            new_connection = LinkedInConnection(
+                user_id=user_id,
+                linkedin_member_id=linkedin_member_id,
+                access_token=access_token,
+                refresh_token=refresh_token,
+                scope=scope,
+            )
+            db.add(new_connection)
+            await db.commit()
+            await db.refresh(new_connection)
+            return new_connection
+
+    except Exception:
+        await db.rollback()
+        raise
