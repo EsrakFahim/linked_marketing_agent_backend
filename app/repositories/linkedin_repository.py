@@ -62,7 +62,8 @@ async def upsert_linkedin_connection(
             existing_connection.access_token = access_token
             existing_connection.expires_at = expires_at
             existing_connection.scope = scopes
-            await db.refresh(existing_connection)
+
+            await db.flush()
             return existing_connection
         else:
             new_connection = LinkedInConnection(
@@ -74,7 +75,7 @@ async def upsert_linkedin_connection(
             )
             db.add(new_connection)
             await db.commit()
-            await db.refresh(new_connection)
+            await db.flush()
             return new_connection
 
     except Exception:
@@ -85,5 +86,5 @@ async def upsert_linkedin_connection(
 async def mark_oauth_state_used(
     db: AsyncSession, oauth_state: LinkedinOAuthState
 ) -> None:
-    oauth_state.user_at = datetime.utcnow(timezone.utc)
+    oauth_state.user_at = datetime.now(timezone.utc)
     await db.flush()

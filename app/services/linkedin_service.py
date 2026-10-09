@@ -123,8 +123,6 @@ async def complete_linkedin_oauth(
 
 
     await mark_oauth_state_used(db, oauth_state)
-    await db.commit()
-    await db.refresh(connection)
 
     return {
         "connection": True,
