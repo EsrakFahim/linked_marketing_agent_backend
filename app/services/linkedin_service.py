@@ -6,7 +6,11 @@ import httpx
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
-from app.repositories.linkedin_repository import create_oauth_state, get_oauth_state
+from app.repositories.linkedin_repository import (
+    create_oauth_state,
+    get_oauth_state,
+    upsert_linkedin_connection,
+)
 
 LINKEDIN_AUTH_URL = "https://www.linkedin.com/oauth/v2/authorization"
 LINKEDIN_TOKEN_URL = "https://www.linkedin.com/oauth/v2/accessToken"
@@ -88,3 +92,37 @@ async def get_linkedin_user_info(access_token: str) -> dict:
 
     except httpx.HTTPStatusError as e:
         raise ValueError(f"Failed to fetch user info: {e.response.text}") from e
+
+
+async def complete_linkedin_oauth(
+    db: AsyncSession,
+    code: str,
+    state: str,
+):
+    oauth_state = await verify_linkedin_oauth_state(db, state)
+
+    token_data = await exchange_code_for_access_token(code)
+    access_token = token_data["access_token"]
+
+    user_info = await get_linkedin_user_info(access_token)
+
+    linkedin_member_id = user_info["sub"]
+
+    expires_in = int(token_data["expires_in"])
+    expires_at = datetime.now(timezone.utc) + timedelta(seconds=expires_in)
+
+    connection = await upsert_linkedin_connection(
+        db=db,
+        user_id=oauth_state.user_id,
+        linkedin_member_id=linkedin_member_id,
+        access_token=access_token,
+        expires_at=expires_at,
+        scopes=token_data.get("scope") or settings.LINKEDIN_SCOPES,
+    )
+
+    return {
+        "connection": True,
+        "user_id": connection.user_id,
+        "linkedin_member_id": connection.linkedin_member_id,
+        "expires_at": connection.expires_at,
+    }
