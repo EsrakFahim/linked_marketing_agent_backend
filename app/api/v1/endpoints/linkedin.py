@@ -32,3 +32,4 @@ async def linkedin_callback(
     db: AsyncSession = Depends(get_db),
 ):
     return await complete_linkedin_oauth(db, code=code, state=state)
+
