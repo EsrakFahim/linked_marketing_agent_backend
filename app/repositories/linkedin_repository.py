@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -38,9 +38,7 @@ async def get_linkedin_connection_by_user_id(
 ) -> LinkedInConnection | None:
 
     result = await db.execute(
-        select(LinkedInConnection).where(
-            LinkedInConnection.user_id == user_id
-        )
+        select(LinkedInConnection).where(LinkedInConnection.user_id == user_id)
     )
 
     result = result.scalar_one_or_none()
@@ -64,8 +62,6 @@ async def upsert_linkedin_connection(
             existing_connection.access_token = access_token
             existing_connection.expires_at = expires_at
             existing_connection.scope = scopes
-            db.add(existing_connection)
-            await db.commit()
             await db.refresh(existing_connection)
             return existing_connection
         else:
@@ -84,3 +80,10 @@ async def upsert_linkedin_connection(
     except Exception:
         await db.rollback()
         raise
+
+
+async def mark_oauth_state_used(
+    db: AsyncSession, oauth_state: LinkedinOAuthState
+) -> None:
+    oauth_state.user_at = datetime.utcnow(timezone.utc)
+    await db.flush()

@@ -9,6 +9,7 @@ from app.core.config import settings
 from app.repositories.linkedin_repository import (
     create_oauth_state,
     get_oauth_state,
+    mark_oauth_state_used,
     upsert_linkedin_connection,
 )
 
@@ -119,6 +120,11 @@ async def complete_linkedin_oauth(
         expires_at=expires_at,
         scopes=token_data.get("scope") or settings.LINKEDIN_SCOPES,
     )
+
+
+    await mark_oauth_state_used(db, oauth_state)
+    await db.commit()
+    await db.refresh(connection)
 
     return {
         "connection": True,
