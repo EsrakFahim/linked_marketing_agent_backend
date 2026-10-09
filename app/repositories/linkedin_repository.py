@@ -54,7 +54,7 @@ async def upsert_linkedin_connection(
     linkedin_member_id: str,
     access_token: str,
     expires_at: datetime,
-    scope: str,
+    scopes: str,
 ) -> LinkedInConnection:
     try:
         existing_connection = await get_linkedin_connection_by_user_id(db, user_id)
@@ -63,7 +63,7 @@ async def upsert_linkedin_connection(
             existing_connection.linkedin_member_id = linkedin_member_id
             existing_connection.access_token = access_token
             existing_connection.expires_at = expires_at
-            existing_connection.scope = scope
+            existing_connection.scope = scopes
             db.add(existing_connection)
             await db.commit()
             await db.refresh(existing_connection)
@@ -74,7 +74,7 @@ async def upsert_linkedin_connection(
                 linkedin_member_id=linkedin_member_id,
                 access_token=access_token,
                 expires_at=expires_at,
-                scope=scope,
+                scope=scopes,
             )
             db.add(new_connection)
             await db.commit()
