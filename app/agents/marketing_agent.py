@@ -1,8 +1,9 @@
-# cspell:ignore AGUI
-from google.adk.agents import LlmAgent
 
 from ag_ui_adk import AGUIToolset
-from instructions import marketing_agent_instructions
+from google.adk.agents import LlmAgent
+
+
+from app.instructions import marketing_agent_instructions
 
 marketing_agent = LlmAgent(
     name="marketing_agent",
