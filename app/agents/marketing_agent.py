@@ -1,9 +1,13 @@
-
+import os
 from ag_ui_adk import AGUIToolset
+
 from google.adk.agents import LlmAgent
 
-
+from app.core.config import settings
 from app.instructions import marketing_agent_instructions
+
+os.environ["GOOGLE_API_KEY"] = settings.GOOGLE_API_KEY
+os.environ["GOOGLE_GENAI_USE_VERTEXAI"] = "FALSE"
 
 marketing_agent = LlmAgent(
     name="marketing_agent",
