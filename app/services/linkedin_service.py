@@ -123,6 +123,9 @@ async def complete_linkedin_oauth(
         scopes=token_data.get("scope") or settings.LINKEDIN_SCOPES,
     )
 
+    await db.commit()
+    await db.refresh(connection)
+
     return {
         "connection": True,
         "user_id": connection.user_id,
