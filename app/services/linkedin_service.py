@@ -112,6 +112,8 @@ async def complete_linkedin_oauth(
     expires_in = int(token_data["expires_in"])
     expires_at = datetime.now(timezone.utc) + timedelta(seconds=expires_in)
 
+    await mark_oauth_state_used(db, oauth_state)
+
     connection = await upsert_linkedin_connection(
         db=db,
         user_id=oauth_state.user_id,
@@ -120,9 +122,6 @@ async def complete_linkedin_oauth(
         expires_at=expires_at,
         scopes=token_data.get("scope") or settings.LINKEDIN_SCOPES,
     )
-
-
-    await mark_oauth_state_used(db, oauth_state)
 
     return {
         "connection": True,

@@ -74,7 +74,6 @@ async def upsert_linkedin_connection(
                 scope=scopes,
             )
             db.add(new_connection)
-            await db.commit()
             await db.flush()
             return new_connection
 
@@ -86,5 +85,5 @@ async def upsert_linkedin_connection(
 async def mark_oauth_state_used(
     db: AsyncSession, oauth_state: LinkedinOAuthState
 ) -> None:
-    oauth_state.user_at = datetime.now(timezone.utc)
+    oauth_state.used_at = datetime.now(timezone.utc)
     await db.flush()
