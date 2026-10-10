@@ -61,7 +61,7 @@ async def upsert_linkedin_connection(
             existing_connection.linkedin_member_id = linkedin_member_id
             existing_connection.access_token = access_token
             existing_connection.expires_at = expires_at
-            existing_connection.scope = scopes
+            existing_connection.scopes = scopes
 
             await db.flush()
             return existing_connection
@@ -71,7 +71,7 @@ async def upsert_linkedin_connection(
                 linkedin_member_id=linkedin_member_id,
                 access_token=access_token,
                 expires_at=expires_at,
-                scope=scopes,
+                scopes=scopes,
             )
             db.add(new_connection)
             await db.flush()
