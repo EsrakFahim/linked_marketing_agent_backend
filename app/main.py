@@ -2,6 +2,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 
+from app.agents.agui import register_agents
 from app.api.v1.router import router as api_v1_router
 from app.db.base import Base
 from app.db.session import engine
@@ -42,6 +43,11 @@ async def startup_event():
     # Create database tables
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
+
+
+
+# Register agents
+register_agents(app)
 
 
 @app.get("/health", tags=["Health"])
