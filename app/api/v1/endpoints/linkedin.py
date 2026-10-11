@@ -47,7 +47,11 @@ async def get_my_linkedin_profile(
     if not connect:
         raise HTTPException(status_code=404, detail="LinkedIn connection not found")
 
-    if connect.expires_at < datetime.now(timezone.utc):
+    expires_at = connect.expires_at
+    if expires_at.tzinfo is None:
+        expires_at = expires_at.replace(tzinfo=timezone.utc)
+
+    if expires_at <= datetime.now(timezone.utc):
         raise HTTPException(status_code=401, detail="LinkedIn access token expired")
 
     user_info = await get_linkedin_user_info(connect.access_token)
@@ -63,4 +67,28 @@ async def get_my_linkedin_profile(
             "email": user_info.get("email"),
             "email_verified": user_info.get("email_verified"),
         },
+    }
+
+
+@router.get("/status")
+async def get_linkedin_connection_status(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Return connection status without exposing OAuth credentials."""
+    connection = await get_linkedin_connection_by_user_id(db, user_id=current_user.id)
+    if connection is None:
+        return {"connected": False, "status": "disconnected"}
+
+    expires_at = connection.expires_at
+    if expires_at.tzinfo is None:
+        expires_at = expires_at.replace(tzinfo=timezone.utc)
+
+    if expires_at <= datetime.now(timezone.utc):
+        return {"connected": False, "status": "expired"}
+
+    return {
+        "connected": True,
+        "status": "connected",
+        "expires_at": expires_at.isoformat(),
     }
