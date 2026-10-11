@@ -16,6 +16,6 @@ router.include_router(
 
 router.include_router(
       linkedin.router,
-      prefix="/linkedin/connect",
+      prefix="/linkedin",
       tags=["Social Connect"]
 )

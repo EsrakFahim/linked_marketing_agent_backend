@@ -21,6 +21,7 @@ from app.schemas.auth import (
     RefreshTokenRequest,
     SignInRequest,
     SignUpRequest,
+    SignUpResponse,
     SuccessResponse,
     UserProfileResponse,
     UserResponse,
@@ -31,7 +32,7 @@ router = APIRouter()
 
 @router.post(
     "/signup",
-    response_model=UserResponse,
+    response_model=SignUpResponse,
     status_code=status.HTTP_201_CREATED,
 )
 async def signup(
@@ -148,6 +149,7 @@ async def login(payload: SignInRequest, db: AsyncSession = Depends(get_db)):
 async def change_password(
     payload: ForgetPasswordRequest,
     db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
     try:
 
@@ -168,15 +170,13 @@ async def change_password(
                 detail="Password and confirm password do not match",
             )
 
-        user_result = await db.execute(select(User).where(User.email == payload.email))
-
-        user = user_result.scalar_one_or_none()
-
-        if not user:
+        if payload.email != current_user.email:
             raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="User not found",
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Cannot change another user's password",
             )
+
+        user = current_user
 
         user_password_verify = verify_password(payload.password, user.password)
 
@@ -213,21 +213,6 @@ async def change_password(
 )
 async def logout(payload: LogoutRequest, db: AsyncSession = Depends(get_db)):
     try:
-        if not payload.email:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Email is required",
-            )
-
-        user_result = await db.execute(select(User).where(User.email == payload.email))
-        user = user_result.scalar_one_or_none()
-
-        if not user:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="User not found",
-            )
-
         token_payload = payload.refresh_token
         decoded_payload = decode_token(token_payload)
 
@@ -286,8 +271,13 @@ async def get_current_user(
     current_user: User = Depends(get_current_user),
 ):
     try:
-        print(f"Current user: {current_user}")
-        return current_user
+        return {
+            "id": current_user.id,
+            "email": current_user.email,
+            "username": current_user.userName,
+            "name": current_user.name,
+            "role": current_user.role,
+        }
 
     except OSError as e:
         raise HTTPException(
@@ -348,6 +338,14 @@ async def refresh_token(
                 detail="Refresh token has expired",
             )
 
+        user_result = await db.execute(select(User).where(User.id == user_id))
+        user = user_result.scalar_one_or_none()
+        if user is None:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="User not found",
+            )
+
         refresh_session.revoked = now
 
         access_token = create_access_token(user_id=user_id)
@@ -364,6 +362,7 @@ async def refresh_token(
 
         return {
             "id": user_id,
+            "email": user.email,
             "access_token": access_token,
             "refresh_token": refresh_token,
             "token_type": "bearer",

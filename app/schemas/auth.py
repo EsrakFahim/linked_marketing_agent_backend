@@ -38,6 +38,11 @@ class SignInRequest(BaseModel):
     )
 
 
+class SignUpResponse(BaseModel):
+    id: int
+    email: EmailStr
+
+
 class UserResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: int
@@ -62,8 +67,6 @@ class UserProfileResponse(BaseModel):
     username: str
     name: str
     role: str
-    created_at: str
-    updated_at: str
 
 class ForgetPasswordRequest(BaseModel):
     email: EmailStr = Field(

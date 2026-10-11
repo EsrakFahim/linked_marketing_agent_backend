@@ -18,7 +18,7 @@ from app.services.linkedin_service import (
 router = APIRouter()
 
 
-@router.get("/")
+@router.get("/connect/")
 async def linkedin_endpoint(
     db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)
 ):
@@ -37,7 +37,7 @@ async def linkedin_callback(
     return await complete_linkedin_oauth(db, code=code, state=state)
 
 
-@router.get("/me")
+@router.get("/connect/me")
 async def get_my_linkedin_profile(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -70,7 +70,7 @@ async def get_my_linkedin_profile(
     }
 
 
-@router.get("/status")
+@router.get("/connect/status")
 async def get_linkedin_connection_status(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
