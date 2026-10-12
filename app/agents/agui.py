@@ -33,5 +33,5 @@ def register_agents(app):
         app,
         agent,
         path="/ag-ui",
-        extract_authenticated_state=extract_authenticated_state,
+        extract_state_from_request=extract_authenticated_state,
     )
