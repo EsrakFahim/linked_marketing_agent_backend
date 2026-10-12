@@ -77,5 +77,8 @@ async def get_connected_linkedin_profile(
                 "name": profile.get("name"),
                 "email": profile.get("email"),
                 "picture": profile.get("picture"),
+                "headline": profile.get("headline"),
+                "skills": profile.get("skills"),
+                "about": profile.get("about"),
             },
         }
