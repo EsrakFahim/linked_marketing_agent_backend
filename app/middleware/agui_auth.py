@@ -7,26 +7,28 @@ from app.db.session import SessionLocal
 from app.models import User
 
 
-async def agui_auth_middleware(
-    request: Request,
-    call_next,
-):
+def unauthorized(message: str):
+    return JSONResponse(
+        status_code=401,
+        content={"detail": message},
+        headers={"WWW-Authenticate": "Bearer"},
+    )
+
+
+async def agui_auth_middleware(request: Request, call_next):
     path = request.url.path
-    if path != "/ag-ui" and not path.startswith("/ag-ui"):
+
+    if path != "/ag-ui" and not path.startswith("/ag-ui/"):
         return await call_next(request)
 
     authorization = request.headers.get("Authorization", "")
     scheme, _, token = authorization.partition(" ")
 
-    if scheme.lower() != "bearer" or not token.split():
-        return JSONResponse(
-            status_code=401,
-            content={"detail": "Invalid authorization header"},
-            headers={"WWW-Authenticate": "Bearer"},
-        )
+    if scheme.lower() != "bearer" or not token.strip():
+        return unauthorized("Missing bearer access token")
 
     try:
-        payload = decode_token(token)
+        payload = decode_token(token.strip())
 
         if payload.get("type") != "access":
             raise ValueError("Invalid token type")
@@ -35,31 +37,18 @@ async def agui_auth_middleware(
 
         if user_id <= 0:
             raise ValueError("Invalid user ID")
-    except (ValueError, KeyError, TypeError):
-        return JSONResponse(
-            {
-                "detail": "Invalid token",
-            },
-            status_code=401,
-            headers={"WWW-Authenticate": "Bearer"},
-        )
 
+    except ValueError, KeyError, TypeError:
+        return unauthorized("Invalid or expired access token")
+
+    # Keep database connections short-lived.
     async with SessionLocal() as db:
-        result = await db.execute(select(User).where(User.id == user_id))
+        result = await db.execute(select(User.id).where(User.id == user_id))
+        existing_user_id = result.scalar_one_or_none()
 
-        user = result.scalar_one_or_none()
+    if existing_user_id is None:
+        return unauthorized("User not found")
 
-        if not user:
-            return JSONResponse(
-                {
-                    "detail": "User not found",
-                },
-                status_code=401,
-                headers={"WWW-Authenticate": "Bearer"},
-            )
+    request.state.authenticated_user_id = existing_user_id
 
-        request.state.authenticated_user_id = user_id
-
-        response = await call_next(request)
-
-        return response
+    return await call_next(request)
