@@ -1,5 +1,6 @@
 from fastapi import Request
 from fastapi.responses import JSONResponse
+from httpcore import request
 from sqlalchemy import select
 
 from app.agents.identity import authenticated_user_id
@@ -19,10 +20,14 @@ def unauthorized(message: str):
 async def agui_auth_middleware(request: Request, call_next):
     path = request.url.path
 
-    protected = path == "/ag-ui" or path.startswith("/ag-ui/") or path == "/agents/state"
+    protected = (
+    path == "/ag-ui"
+    or path.startswith("/ag-ui/")
+    or path == "/agents/state"
+)
 
     if not protected:
-        return await call_next(request)
+      return await call_next(request)
 
     authorization = request.headers.get("Authorization", "")
     scheme, _, token = authorization.partition(" ")
