@@ -35,7 +35,7 @@ async def agui_auth_middleware(
 
         if user_id <= 0:
             raise ValueError("Invalid user ID")
-    except ValueError, KeyError, TypeError:
+    except (ValueError, KeyError, TypeError):
         return JSONResponse(
             {
                 "detail": "Invalid token",
