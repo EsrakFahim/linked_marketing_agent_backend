@@ -1,6 +1,5 @@
 from fastapi import Request
 from fastapi.responses import JSONResponse
-from httpcore import request
 from sqlalchemy import select
 
 from app.agents.identity import authenticated_user_id
