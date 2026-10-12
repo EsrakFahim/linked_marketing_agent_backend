@@ -2,6 +2,7 @@ from fastapi import Request
 from fastapi.responses import JSONResponse
 from sqlalchemy import select
 
+from app.agents.identity import authenticated_user_id
 from app.core.security import decode_token
 from app.db.session import SessionLocal
 from app.models import User
@@ -38,7 +39,7 @@ async def agui_auth_middleware(request: Request, call_next):
         if user_id <= 0:
             raise ValueError("Invalid user ID")
 
-    except (ValueError, KeyError, TypeError):
+    except ValueError, KeyError, TypeError:
         return unauthorized("Invalid or expired access token")
 
     # Keep database connections short-lived.
@@ -51,4 +52,9 @@ async def agui_auth_middleware(request: Request, call_next):
 
     request.state.authenticated_user_id = existing_user_id
 
-    return await call_next(request)
+    context_token = authenticated_user_id.set(existing_user_id)
+
+    try:
+        return await call_next(request)
+    finally:
+        authenticated_user_id.reset(context_token)
