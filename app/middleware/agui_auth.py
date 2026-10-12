@@ -38,7 +38,7 @@ async def agui_auth_middleware(request: Request, call_next):
         if user_id <= 0:
             raise ValueError("Invalid user ID")
 
-    except ValueError, KeyError, TypeError:
+    except (ValueError, KeyError, TypeError):
         return unauthorized("Invalid or expired access token")
 
     # Keep database connections short-lived.
