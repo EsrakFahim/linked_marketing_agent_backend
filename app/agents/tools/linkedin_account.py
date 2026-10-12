@@ -31,7 +31,7 @@ async def get_connected_linkedin_profile(
 
         if user_id <= 0:
             raise ValueError()
-    except ValueError, TypeError:
+    except (ValueError, TypeError):
         return {
             "status": "invalid_user_id",
             "message": f"Invalid authenticated user ID: {raw_user_id}",
@@ -64,7 +64,7 @@ async def get_connected_linkedin_profile(
 
         try:
             profile = await get_linkedin_user_info(access_token)
-        except httpx.HTTPError, ValueError:
+        except (httpx.HTTPError, ValueError):
             return {
                 "status": "error_fetching_profile",
                 "message": "An error occurred while fetching the LinkedIn profile information.",
