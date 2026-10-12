@@ -6,6 +6,7 @@ from app.agents.agui import register_agents
 from app.api.v1.router import router as api_v1_router
 from app.db.base import Base
 from app.db.session import engine
+from app.middleware.agui_auth import agui_auth_middleware
 
 
 @asynccontextmanager
@@ -23,7 +24,7 @@ app = FastAPI(
 )
 
 app.include_router(api_v1_router)
-
+app.middleware("http")(agui_auth_middleware)
 
 @app.middleware("http")
 async def log_requests(request: Request, call_next):
@@ -43,7 +44,6 @@ async def startup_event():
     # Create database tables
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
-
 
 
 # Register agents
