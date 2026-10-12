@@ -19,7 +19,9 @@ def unauthorized(message: str):
 async def agui_auth_middleware(request: Request, call_next):
     path = request.url.path
 
-    if path != "/ag-ui" and not path.startswith("/ag-ui/"):
+    protected = path == "/ag-ui" or path.startswith("/ag-ui/") or path == "/agents/state"
+
+    if not protected:
         return await call_next(request)
 
     authorization = request.headers.get("Authorization", "")
