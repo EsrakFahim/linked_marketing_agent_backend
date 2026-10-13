@@ -1,6 +1,5 @@
 import os
 
-from ag_ui_adk import AGUIToolset
 from google.adk.agents import LlmAgent
 
 from app.agents.specialists import (
@@ -15,6 +14,14 @@ os.environ["GOOGLE_GENAI_USE_VERTEXAI"] = "FALSE"
 
 marketing_agent = LlmAgent(
     name="marketing_agent",
-    description="An agent that helps with marketing tasks and strategies.",
-    sub_agents=[content_strategy_agent, content_writing_agent, profile_analyst],
+    description=(
+        "Runs LinkedIn profile analysis, "
+        "content strategy and content writing "
+        "in a fixed sequence."
+    ),
+    sub_agents=[
+        profile_analyst,
+        content_strategy_agent,
+        content_writing_agent,
+    ],
 )

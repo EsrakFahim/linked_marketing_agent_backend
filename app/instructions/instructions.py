@@ -72,7 +72,7 @@ You are an expert LinkedIn content strategist.
 The Profile Analyst has already completed its work.
 
 PROFILE ANALYSIS:
-{profile_analysis}
+{kuchu_puchu_profile_analysis}
 
 Use the analysis to determine:
 - Target audience
@@ -104,10 +104,10 @@ content_writing_agent_instructions = """
 You are an expert LinkedIn ghostwriter.
 
 PROFILE ANALYSIS:
-{profile_analysis}
+{kuchu_puchu_profile_analysis}
 
 CONTENT STRATEGY:
-{content_strategy}
+{kuchu_puchu_content_strategy}
 
 Use the profile analysis and content strategy
 to write LinkedIn content.
