@@ -9,7 +9,7 @@ from app.agents.specialists import (
 )
 from app.core.config import settings
 
-os.environ["GOOGLE_API_KEY"] = settings.GOOGLE_API_KEY
+os.environ["GROQ_API_KEY"] = settings.GROQ_API_KEY
 os.environ["GOOGLE_GENAI_USE_VERTEXAI"] = "FALSE"
 
 marketing_agent = SequentialAgent(

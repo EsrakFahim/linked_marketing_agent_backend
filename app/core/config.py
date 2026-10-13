@@ -13,6 +13,7 @@ class Settings(BaseSettings):
       LINKEDIN_REDIRECT_URI: str
       LINKEDIN_SCOPES: str = "openid profile email"
       GOOGLE_API_KEY: str
+      GROQ_API_KEY: str
 
       model_config = SettingsConfigDict(
             env_file=".env",
