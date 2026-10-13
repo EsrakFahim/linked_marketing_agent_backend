@@ -6,7 +6,7 @@ from app.instructions.instructions import profile_analysis_agent_instructions
 
 profile_analyst = LlmAgent(
     name="Kuchu_Puchu",
-    model="gemini-2.5-flash",
+    model="gemini-3.5-flash",
     description="LinkedIn profile optimization specialist",
     instruction=profile_analysis_agent_instructions,
     tools=[get_connected_linkedin_profile, analyze_linkedin_profile],
