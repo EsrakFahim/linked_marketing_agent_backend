@@ -31,7 +31,7 @@ async def get_current_user(
         if user_id <= 0:
             raise unauthorized
 
-    except ValueError, TypeError, KeyError:
+    except (ValueError, TypeError, KeyError):
         raise unauthorized from None
 
     result = await db.execute(select(User).where(User.id == user_id))
