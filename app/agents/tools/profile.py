@@ -17,10 +17,10 @@ def analyze_linkedin_profile(
         target_audience: Intended clients, recruiters or employers.
         skills: Comma-separated professional skills, if provided.
     """
-    headline = headline.strip()
-    about = about.strip()
-    audience = target_audience.strip()
-    skill_list = [item.strip() for item in skills.split(",") if item.strip()]
+    headline = (headline or "").strip()
+    about = (about or "").strip()
+    audience = (target_audience or "").strip()
+    skill_list = [item.strip() for item in (skills or "").split(",") if item.strip()]
 
     recommendations = []
     missing = []
