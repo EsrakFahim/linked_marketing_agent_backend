@@ -8,7 +8,7 @@ from app.core.config import settings
 async def main():
     response = await acompletion(
         model="openai/gpt-4o-mini",
-        api_key=settings.GPT_API_KEY,
+        api_key=settings.OPENAI_API_KEY,
         messages=[
             {
                 "role": "user",
