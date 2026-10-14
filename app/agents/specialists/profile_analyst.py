@@ -9,7 +9,7 @@ profile_analyst = LlmAgent(
     name="Kuchu_Puchu",
     model=LiteLlm(
         model="groq/openai/gpt-oss-120b",
-        reasoning_effort="none",
+        reasoning_effort="low",
     ),
     description="LinkedIn profile optimization specialist",
     instruction=profile_analysis_agent_instructions,

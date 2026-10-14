@@ -8,7 +8,7 @@ content_writing_agent = LlmAgent(
     description="LinkedIn content writing specialist",
     model=LiteLlm(
         model="groq/openai/gpt-oss-120b",
-        reasoning_effort="none",
+        reasoning_effort="low",
     ),
     instruction=content_writing_agent_instructions,
     output_key="kuchu_puchu_content_writing",
