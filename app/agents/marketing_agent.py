@@ -12,8 +12,6 @@ from app.agents.specialists import (
     profile_analyst,
 )
 
-os.environ["GOOGLE_GENAI_USE_VERTEXAI"] = "FALSE"
-
 marketing_agent = SequentialAgent(
     name="marketing_agent",
     description=(
