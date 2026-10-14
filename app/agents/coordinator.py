@@ -13,6 +13,7 @@ from app.agents.specialists import (
     content_writing_agent,
     profile_analyst,
 )
+from app.agents.tools.linkedin_account import get_connected_linkedin_profile
 from app.instructions.instructions import coordinator_instructions
 
 marketing_agent = LlmAgent(
@@ -21,6 +22,7 @@ marketing_agent = LlmAgent(
     description="Coordinates LinkedIn profile analysis and content creation.",
     instruction=coordinator_instructions,
     tools=[
+        get_connected_linkedin_profile,
         AgentTool(
             agent=profile_analyst,
         ),

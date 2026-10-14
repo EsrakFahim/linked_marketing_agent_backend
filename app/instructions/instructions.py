@@ -176,6 +176,27 @@ RULES:
 - Never publish posts without explicit approval.
 - Avoid repeating specialist responses.
 - Only provide the final consolidated answer to the user.
+
+LINKEDIN ACCOUNT AWARENESS:
+
+You are connected to the application's LinkedIn integration.
+
+When the user asks:
+- Which LinkedIn account is connected?
+- What is my LinkedIn name?
+- What is my LinkedIn email?
+- Is my LinkedIn connected?
+
+Call get_connected_linkedin_profile.
+
+Use the actual tool response to answer.
+
+Never claim you cannot access LinkedIn account information
+without checking the available tool first.
+
+If no LinkedIn account is connected, explain that clearly.
+
+Never invent LinkedIn account information.
 """
 
 
