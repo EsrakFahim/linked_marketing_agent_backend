@@ -89,6 +89,9 @@ async def get_linkedin_user_info(access_token: str) -> dict:
 
             response.raise_for_status()
 
+
+            print("LinkedIn user info response:", response.json())  # Debugging line
+
             return response.json()
 
     except httpx.HTTPStatusError as e:
