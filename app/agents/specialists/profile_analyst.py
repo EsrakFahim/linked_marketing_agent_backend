@@ -7,7 +7,10 @@ from app.instructions.instructions import profile_analysis_agent_instructions
 
 profile_analyst = LlmAgent(
     name="Kuchu_Puchu",
-    model=LiteLlm(model="groq/openai/gpt-oss-120b"),
+    model=LiteLlm(
+        model="groq/openai/gpt-oss-120b",
+        reasoning_effort="none",
+    ),
     description="LinkedIn profile optimization specialist",
     instruction=profile_analysis_agent_instructions,
     tools=[get_connected_linkedin_profile, analyze_linkedin_profile],

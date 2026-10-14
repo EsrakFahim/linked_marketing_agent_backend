@@ -7,7 +7,10 @@ from app.instructions.instructions import content_strategy_agent_instructions
 content_strategy_agent = LlmAgent(
     name="kuchu_puchu_content_strategist",
     description="LinkedIn content strategy specialist",
-    model=LiteLlm(model="groq/openai/gpt-oss-120b"),
+    model=LiteLlm(
+        model="groq/openai/gpt-oss-120b",
+        reasoning_effort="none",
+    ),
     instruction=content_strategy_agent_instructions,
     tools=[create_content_strategy],
     output_key="kuchu_puchu_content_strategy",
