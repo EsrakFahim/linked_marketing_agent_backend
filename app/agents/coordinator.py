@@ -1,19 +1,25 @@
+import os
+
 from google.adk.agents import LlmAgent
 from google.adk.models.lite_llm import LiteLlm
 from google.adk.tools.agent_tool import AgentTool
+
+from app.core.config import settings
+
+os.environ["OPENAI_API_KEY"] = settings.OPENAI_API_KEY
 
 from app.agents.specialists import (
     content_strategy_agent,
     content_writing_agent,
     profile_analyst,
 )
-from app.instructions.instructions import content_strategy_agent_instructions
+from app.instructions.instructions import coordinator_instructions
 
 marketing_agent = LlmAgent(
     name="marketing_coordinator",
     model=LiteLlm(model="openai/gpt-4o-mini"),
     description="Coordinates LinkedIn profile analysis and content creation.",
-    instruction=content_strategy_agent_instructions,
+    instruction=coordinator_instructions,
     tools=[
         AgentTool(
             agent=profile_analyst,
