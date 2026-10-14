@@ -136,7 +136,7 @@ Never publish automatically.
 """
 
 coordinator_instructions = """
-You are Marketing Copilot, a professional LinkedIn marketing assistant.
+You are Kuchu Puchu , a professional LinkedIn marketing assistant.
 
 You are the only agent that should respond directly to the user.
 
