@@ -4,7 +4,7 @@ from google.adk.agents import SequentialAgent
 
 from app.core.config import settings
 
-os.environ["GROQ_API_KEY"] = settings.GROQ_API_KEY
+os.environ["GPT_API_KEY"] = settings.GPT_API_KEY
 
 from app.agents.specialists import (
     content_strategy_agent,

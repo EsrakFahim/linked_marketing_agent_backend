@@ -8,8 +8,7 @@ content_strategy_agent = LlmAgent(
     name="kuchu_puchu_content_strategist",
     description="LinkedIn content strategy specialist",
     model=LiteLlm(
-        model="groq/openai/gpt-oss-120b",
-        reasoning_effort="low",
+        model="openai/gpt-4o-mini",
     ),
     instruction=content_strategy_agent_instructions,
     tools=[create_content_strategy],

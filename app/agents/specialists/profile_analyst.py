@@ -8,8 +8,7 @@ from app.instructions.instructions import profile_analysis_agent_instructions
 profile_analyst = LlmAgent(
     name="Kuchu_Puchu",
     model=LiteLlm(
-        model="groq/openai/gpt-oss-120b",
-        reasoning_effort="low",
+        model="openai/gpt-4o-mini",
     ),
     description="LinkedIn profile optimization specialist",
     instruction=profile_analysis_agent_instructions,
