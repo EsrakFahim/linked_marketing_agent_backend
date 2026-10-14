@@ -1,7 +1,7 @@
 from ag_ui_adk import ADKAgent, add_adk_fastapi_endpoint
 from fastapi import HTTPException, Request
 
-from app.agents.marketing_agent import marketing_agent
+from app.agents.coordinator import marketing_agent
 
 
 async def extract_authenticated_state(
