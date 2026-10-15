@@ -10,7 +10,7 @@ from app.core.config import settings
 from app.db.base import Base
 
 # Import models so they are registered in Base.metadata.
-from app.models import RefreshSession, User  # noqa: F401
+import app.models   # noqa: F401
 
 
 config = context.config
