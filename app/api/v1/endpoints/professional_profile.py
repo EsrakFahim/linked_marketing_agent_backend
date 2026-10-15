@@ -40,15 +40,27 @@ async def update_own_profile(
 ):
     profile = await get_profile(db, current_user.id)
 
-    if not profile:
-        raise HTTPException(status_code=404, detail="Profile not found")
+    if profile is None:
+        profile = ProfessionalProfile(user_id=current_user.id)
+        db.add(profile)
 
-    db.add(profile)
+    changes = profile_update.model_dump(exclude_unset=True)
 
-    for field, value in profile_update.dict(exclude_unset=True).items():
+    for field in ("skills", "experience", "marketing_goals"):
+        if field in changes and changes[field] is None:
+            raise HTTPException(
+                status_code=422,
+                detail=f"{field} cannot be null",
+            )
+
+    for field, value in changes.items():
         setattr(profile, field, value)
 
-    await db.commit()
-    await db.refresh(profile)
+    try:
+        await db.commit()
+        await db.refresh(profile)
+    except Exception:
+        await db.rollback()
+        raise
 
     return profile
