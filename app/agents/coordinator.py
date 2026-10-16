@@ -14,6 +14,7 @@ from app.agents.specialists import (
     profile_analyst,
 )
 from app.agents.tools.linkedin_account import get_connected_linkedin_profile
+from app.agents.tools.professional_context import get_professional_context
 from app.instructions.instructions import coordinator_instructions
 
 marketing_agent = LlmAgent(
@@ -23,6 +24,7 @@ marketing_agent = LlmAgent(
     instruction=coordinator_instructions,
     tools=[
         get_connected_linkedin_profile,
+        get_professional_context,
         AgentTool(
             agent=profile_analyst,
         ),

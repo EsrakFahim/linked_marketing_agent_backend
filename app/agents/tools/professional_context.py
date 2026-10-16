@@ -17,7 +17,7 @@ async def get_professional_context(
         user_id = int(raw_user_id)
         if user_id <= 0:
             raise ValueError
-    except TypeError, ValueError:
+    except (TypeError, ValueError):
         return {"status": "unauthenticated"}
 
     async with SessionLocal() as db:
